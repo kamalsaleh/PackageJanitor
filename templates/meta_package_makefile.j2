@@ -8,6 +8,12 @@ doc_{{ doc_package.name }}:
 {% endfor %}
 
 ################################
+PJ_PACKAGES :={% for doc_package in doc_packages if not doc_package.docu_only %} {{ doc_package.name }}{% endfor %}
+
+.PHONY: test-parallel test-failed
+test-parallel test-failed: doc
+	python3 $(firstword $(PJ_PACKAGES))/tst/parallel_tests.py $(PJ_PACKAGES) $(if $(filter test-failed,$@),--failed)
+
 test: doc{% for doc_package in doc_packages %} test_{{ doc_package.name }}{% endfor %}
 
 {% for doc_package in doc_packages %}

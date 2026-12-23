@@ -226,6 +226,12 @@
     has_notebooks: "{{ notebooks_dir.stat.exists }}"
   when: (not package.docu_only) and (not Makefile_in.stat.exists)
 
+- name: Install parallel GAP test runner
+  copy:
+    src: parallel_tests.py
+    dest: "{{ pkg_dir }}/{{ package.path }}/tst/parallel_tests.py"
+  when: not package.docu_only
+
 - name: testall.g
   template:
     src: testall.g.j2
