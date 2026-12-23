@@ -38,9 +38,26 @@ class ParallelTests(unittest.TestCase):
             ["make", "-o", "doc", "JOBS=2", "RECNAMES=normal", *args],
             cwd=self.root if meta else self.pkg, text=True, timeout=120,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            env=dict(os.environ, SKIP_START_GC="0", MEMORY="0", PARENT_GC="0", GC_PROBE="0", FORK="0", FILTER="", BATCH="1", TIMEOUT="0", FAIL_FAST="0"))
+            env=dict(os.environ, INCLUDE_PRECOMPILE="0", SKIP_START_GC="0", MEMORY="0", PARENT_GC="0", GC_PROBE="0", FORK="0", FILTER="", BATCH="1", TIMEOUT="0", FAIL_FAST="0"))
         self.assertEqual(result.returncode == 0, success, result.stdout)
         return result.stdout
+
+    def test_precompilation_selection(self):
+        (self.tst / "a.tst").write_text("# examples/PrecompileFinQuivers.g:1-3\ngap> 1;\n2\n")
+        (self.tst / "b.tst").write_text("# examples/Other.g:1-2\ngap> 1;\n1\n")
+        (self.tst / "c.tst").write_text(
+            "# examples/Other.g:3-4\ngap> CapJitPrecompileCategoryAndCompareResult( );\n")
+        (self.tst / "PrecompileDemo.tst").write_text("gap> 1;\n2\n")
+        (self.tst / "PrecompiledUse.tst").write_text(
+            "#@if ValueOption( \"no_precompiled_code\" ) = fail\ngap> 1;\n1\n#@fi\n")
+        out = self.invoke("test-parallel", "FORK=1", meta=True)
+        self.assertIn("skipped 3 category precompilation", out)
+        self.assertIn("[1/1] PASS Demo/tst/PrecompiledUse.tst", out)
+        out = self.invoke("test-parallel", "FILTER=FinQuivers", success=False)
+        self.assertIn("INCLUDE_PRECOMPILE=1", out)
+        out = self.invoke("test-parallel", "FILTER=FinQuivers", "INCLUDE_PRECOMPILE=1", success=False)
+        self.assertIn("FAIL Demo/tst/a.tst", out)
+        self.assertIn("FAIL Demo/tst/a.tst", self.invoke("test-failed", success=False))
 
     def test_fragment_replay(self):
         (self.tst / "100_LoadPackage.tst").write_text("gap> pjValue := 20;;\n")

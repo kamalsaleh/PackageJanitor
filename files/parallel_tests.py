@@ -18,6 +18,19 @@ from contextlib import asynccontextmanager
 SETUP = "tst/100_LoadPackage.tst"
 
 
+def precompiles_category(root, key, unit):
+    # AutoDoc may split one source across several numbered tests.
+    if any(re.match(r"^(?i:precompile)(?!d)", Path(name).stem) for name in [key, *unit]):
+        return True
+    call = re.compile(
+        r'^(?:gap>|>)\s*[^#"\n]*\bCapJitPrecompileCategory(?:AndCompareResult)?\s*\(')
+    for name in unit:
+        with (root / name).open(errors="replace") as stream:
+            if any(call.search(line) for line in stream):
+                return True
+    return False
+
+
 def discover(args):
     groups = []
     order = args.recnames
@@ -47,8 +60,18 @@ def discover(args):
                 raise SystemExit(f"{root}: missing rerun files {sorted(missing)}")
             selected = set(map(tuple, previous))
         else:
-            selected = {(mode, f) for mode in modes for key, unit in units.items()
-                        for f in unit if args.filter.lower() in (key + " " + f).lower()}
+            selected = set()
+            excluded = []
+            for key, unit in units.items():
+                if not any(args.filter.lower() in (key + " " + f).lower() for f in unit):
+                    continue
+                if not args.include_precompile and precompiles_category(root, key, unit):
+                    excluded.append(key)
+                    continue
+                selected.update((mode, f) for mode in modes for f in unit)
+            if excluded:
+                print(f"{root.resolve().name} skipped {len(excluded)} category precompilation "
+                      f"examples (INCLUDE_PRECOMPILE=1 to include): {', '.join(excluded)}", flush=True)
         for mode in ("normal", "reversed"):
             pending = deque(unit for unit in units.values()
                             if any((mode, f) in selected for f in unit))
@@ -472,6 +495,9 @@ async def run(args, groups):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("packages", nargs="+", type=Path)
+    parser.add_argument("--include-precompile", action="store_true",
+                        default=os.getenv("INCLUDE_PRECOMPILE") == "1",
+                        help="include category precompilation examples in normal runs")
     parser.add_argument("--failed", action="store_true")
     parser.add_argument("--jobs", default=os.getenv("JOBS", "2"))
     parser.add_argument("--batch", type=int, default=os.getenv("BATCH", "1"))

@@ -22,6 +22,15 @@ make test-parallel FILTER=Yoneda TIMEOUT=300 FAIL_FAST=1
 make test-failed JOBS=2
 ```
 
+- `INCLUDE_PRECOMPILE=1` (or `--include-precompile`) includes category
+  precompilation tests. By default the runner lists and skips examples whose
+  source or test basename starts with `Precompile` (except `Precompiled`) or
+  whose GAP input calls `CapJitPrecompileCategory` or
+  `CapJitPrecompileCategoryAndCompareResult`. All fragments of a source
+  stay together. This applies even with `FILTER`. To run just the named
+  precompilation examples use `make test-parallel INCLUDE_PRECOMPILE=1 FILTER=Precompile`.
+  Explicit `make test-failed` replays recorded failures regardless of this
+  setting. Sequential `make test` is unchanged.
 - `JOBS` limits concurrent test workers (default 2). The scheduler processes
   one package and one RecNames order at a time.
 - `FORK=1` starts a single GAP parent per package and RecNames order. After
