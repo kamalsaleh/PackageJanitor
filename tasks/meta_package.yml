@@ -1,13 +1,16 @@
 ---
 - name: Set meta_package_enriched
+  tags: [atlas]
   set_fact:
     meta_package_enriched: "{{ meta_package | combine( { 'path': meta_package.name } ) }}"
 
 - name: Initialize subpackages_enriched
+  tags: [atlas]
   set_fact:
     subpackages_enriched: "{{ [] }}"
 
 - name: Set subpackages_enriched
+  tags: [atlas]
   set_fact:
     subpackages_enriched: "{{ subpackages_enriched + [ item | combine( { 'path': meta_package.name + '/' + item.name, 'repo': meta_package.name, 'docu_only': item.docu_only|default(false), 'GAPDoc_docu': item.GAPDoc_docu|default(false), 'tests_without_precompiled_code': item.tests_without_precompiled_code|default(false), 'has_notebooks': (pkg_dir | expanduser + '/' + meta_package.name + '/' + item.name + '/examples/notebooks/') is directory } ) ] }}"
   loop: "{{ subpackages }}"
@@ -20,6 +23,7 @@
     is_meta_package: true
 
 - name: Metapackage makefile
+  tags: [atlas]
   blockinfile:
     path: "{{ pkg_dir }}/{{ meta_package.name }}/makefile"
     marker: "# {mark} PACKAGE JANITOR"
@@ -53,6 +57,7 @@
     is_meta_package: true
 
 - name: Import subpackage
+  tags: [atlas]
   include_tasks: tasks/package_common.yml
   vars:
     package: "{{ item }}"

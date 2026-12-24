@@ -209,16 +209,19 @@
   when: not package.docu_only
 
 - name: Check if package has notebooks
+  tags: [atlas]
   stat:
     path: "{{ pkg_dir }}/{{ package.path }}/examples/notebooks/"
   register: notebooks_dir
 
 - name: Check if package has Makefile.in
+  tags: [atlas]
   stat:
     path: "{{ pkg_dir }}/{{ package.path }}/Makefile.in"
   register: Makefile_in
 
 - name: makefile
+  tags: [atlas]
   template:
     src: makefile.j2
     dest: "{{ pkg_dir }}/{{ package.path }}/makefile"
@@ -282,6 +285,7 @@
   when: not package.docu_only
 
 - name: .gitignore
+  tags: [atlas]
   template:
     src: .gitignore.j2
     dest: "{{ pkg_dir }}/{{ package.path }}/.gitignore"

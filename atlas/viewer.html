@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>CAP Atlas · Filter graph</title>
+  <style>
+    /*math.css*/
+  </style>
+  <style>
+    *{box-sizing:border-box}body{margin:0;color:#1b3042;background:#f6f8fa;font:14px system-ui}button,input,select{font:inherit;color:inherit;border:1px solid #d5dfe6;background:white;padding:9px 13px;border-radius:8px;cursor:pointer}button:hover,select:hover{border-color:#60918d;background:#f0faf8}button:disabled{opacity:.42;cursor:default}input{cursor:text}header,.row,footer,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#102436;color:#fff;padding:14px 22px;gap:18px}header b{font-size:20px;letter-spacing:-.7px}header em{color:#68e0c3;font-style:normal}header button,header input{background:#1b344a;border-color:#34526a;color:#fff}header button:hover{background:#244661}header input{width:100%}header input::placeholder{color:#c3d5df}.space{margin-left:auto}.search{position:relative;width:min(42vw,460px)}#results{position:absolute;background:white;top:44px;width:100%;z-index:10;max-height:58vh;overflow:auto;box-shadow:0 12px 30px #152b4230;border-radius:10px;color:#213949}#results button{background:white;color:inherit;border:0;border-bottom:1px solid #edf1f6;border-radius:0;text-align:left;overflow-wrap:anywhere;flex:1}#results button:hover{background:#e8f7f4}#results .row{flex-wrap:nowrap;gap:0}#results .add{max-width:62px;color:#007e67;font-weight:600}.tools{background:white;padding:12px 22px;border-bottom:1px solid #dee6ed}#query{width:210px}.seg{display:flex}.seg button{border-radius:0;margin-right:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.on,.on:hover{background:#dff5ef;color:#006953;border-color:#9fcfc0;font-weight:600;position:relative}main{display:flex}#stage{flex:1;min-width:0}#canvas{height:calc(100dvh - 181px);min-height:475px;position:relative;background:radial-gradient(#d6e0e7 .85px,transparent 1px) 0 0/19px 19px;overflow:hidden}#canvas svg{width:100%;height:100%;touch-action:none}footer{min-height:50px;border-top:1px solid #dbe3eb;background:white;padding:8px 20px;font-size:12px;color:#4e6272}footer button{padding:6px 11px}aside{width:345px;max-height:calc(100dvh - 127px);padding:19px;overflow:auto;background:white;border-left:1px solid #d7e2ea;overflow-wrap:anywhere}aside h2{font-size:18px;letter-spacing:-.35px;margin:12px 0}aside h3,.label{font-size:11px;text-transform:uppercase;letter-spacing:1.35px;color:#5a7287}aside p{font-size:13px;line-height:1.6;white-space:pre-line;overflow:auto}aside button{font-size:13px;text-align:left;max-width:100%;overflow-wrap:anywhere}aside .sig{display:block;width:100%;margin:7px 0;line-height:1.7}aside small{display:block;margin:6px 0;color:#5c758a}aside .row{gap:6px}aside hr{border:0;border-top:1px solid #e1e9ed;margin:18px 0}.unit{cursor:pointer;transition:opacity .15s}.unit rect{filter:drop-shadow(0 3px 4px #2139490b)}.unit:hover rect,.selected rect,.unit:focus rect{stroke-width:2.6px;stroke:#0c977d}.wire{pointer-events:none}.dim{opacity:.15}.wire.active path{stroke:#007e6b;stroke-width:2.5px}.wire.active text{fill:#006b5b}.wire.active rect{stroke:#00866c}.nav{position:absolute;bottom:15px;right:17px;display:flex;gap:4px}.nav button{padding:6px 10px}.unit text{font-weight:550;pointer-events:none}.pill{font-size:11px;letter-spacing:1px}.notice{position:absolute;top:42%;width:100%;text-align:center;pointer-events:none;color:#607789}summary{cursor:pointer;color:#196a69;font-weight:600}details{margin-top:15px}#count{color:#b4cadb;font-size:12px}#results small{display:block;color:#567084}label{cursor:pointer}input[type=checkbox]{accent-color:#078574}#hint{color:#476375}#help{white-space:pre-line}
+    @media(max-width:940px){main{display:block}aside{width:100%;max-height:none}#canvas{height:65dvh;min-height:480px}header,.tools,footer{padding:10px;gap:7px}#count{display:none}.search{flex:1;min-width:190px}button,input,select{padding:7px;font-size:12px}#query{width:154px}#hint{display:none}}
+  </style>
+  <header>
+    <b><em>◉</em> CAP Atlas</b><span id="count"></span>
+    <div class="search space">
+      <input
+        type="search"
+        id="find"
+        placeholder="Find a filter to replace or add…"
+        autocomplete="off"
+      />
+      <div id="results"></div>
+    </div>
+    <button id="undo">← Back</button><button id="home">Reset</button>
+  </header>
+  <div id="selectors" class="row">
+    <select id="pkg" aria-label="Package"></select>
+    <select id="mode" aria-label="View">
+      <option value="methods">Package methods</option>
+      <option value="filters">Filter graph</option>
+      <option value="cap">CAP operations</option>
+      <option value="map">Doctrine implications</option>
+      <option value="defs">Defining operations</option>
+    </select>
+    <select id="choice" aria-label="Filter or doctrine"></select
+    ><small id="summary"></small>
+  </div>
+  <style>
+    #selectors{padding:10px 20px;background:#eef3f6;border-bottom:1px solid #d5dfe6}#selectors select{max-width:320px}#summary{color:#405c73}#canvas{height:calc(100dvh - 244px)}aside{max-height:calc(100dvh - 190px)}[hidden]{display:none!important}.dag{cursor:pointer}.dag:hover rect{stroke:#08a48c;stroke-width:3}.dag text{pointer-events:none}.tools{padding-block:8px}#count{max-width:32vw}
+  </style>
+  <div class="tools">
+    <div class="seg">
+      <button id="direct">Direct</button
+      ><button id="inherit">Include inherited</button>
+    </div>
+    <select id="kind">
+      <option value="all">All operations</option>
+      <option value="cap">CAP operations</option>
+      <option value="other">Other GAP operations</option></select
+    ><input
+      id="query"
+      type="search"
+      placeholder="Filter operation names…"
+    /><label><input type="checkbox" id="parents" /> Parents</label
+    ><select class="space" id="size">
+      <option>5</option>
+      <option>10</option>
+      <option>16</option>
+      <option>24</option>
+      <option value="0">All</option></select
+    ><span style="font-size:12px">per page</span>
+  </div>
+  <main>
+    <div id="stage">
+      <div id="canvas">
+        <svg></svg>
+        <div class="notice"></div>
+        <div class="nav">
+          <button id="less">−</button><button id="fit">Fit</button
+          ><button id="more">+</button>
+        </div>
+      </div>
+      <footer>
+        <span id="hint"
+          >Arrows point to input filters. Numbers give argument positions.</span
+        ><button class="space" id="prev">←</button><span id="page"></span
+        ><button id="next">→</button>
+      </footer>
+    </div>
+    <aside hidden></aside>
+  </main>
+  <script>
+    /* LICENSE
+    /*LICENSE.d3*/
+     /*LICENSE.katex*/
+    */
+     /*d3.js*/
+  </script>
+  <script>
+    /*
+    /*LICENSE.dagre*/
+    */
+    /*dagre.js*/
+  </script>
+  <script>
+    /*math.js*/
+  </script>
+  <script>
+    const [rows,closure,parents,cap,docs,meta]=/*DATA*/;
+    /*graph.js*/
+    /*packages.js*/
+  </script>
+</html>

@@ -8,6 +8,17 @@
 4. Execute `ansible-playbook -i hosts site.yml --diff --check` (shorthand: `./check`) to see what would be changed.
 5. Execute `ansible-playbook -i hosts site.yml --diff` (shorthand: `./apply`) to actually apply the changes.
 
+## CAP Atlas
+
+Run `make atlas` in a package with a PackageJanitor-generated makefile to write
+`doc/atlas.html`. At a managed monorepo root the same command writes one combined
+`tmp/atlas.html` for the configured code packages. The target runs independently
+of the manual and test targets.
+
+The exporter and offline viewer assets live in this checkout, by default
+`~/.gap/PackageJanitor`. Set `PACKAGEJANITOR` if yours is elsewhere.
+See the [Atlas instructions](atlas/README.md) for setup and testing.
+
 ## Speed up the execution
 
 One can speed up the execution considerably by using the Ansible plugin [Mitogen for Ansible](https://mitogen.networkgenomics.com/ansible_detailed.html).

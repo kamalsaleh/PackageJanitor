@@ -38,3 +38,7 @@ update-notebooks_{{ doc_package.name }}:
 {% endfor %}
 
 {% endif %}
+
+{% set atlas_output = 'tmp/atlas.html' %}
+{% set atlas_roots = doc_packages | rejectattr('docu_only') | map(attribute='name') | join(' ') %}
+{% include 'atlas.mk.j2' %}

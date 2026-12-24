@@ -1,0 +1,9 @@
+# CAP Atlas is shared by all packages managed by PackageJanitor.
+PACKAGEJANITOR ?= $(HOME)/.gap/PackageJanitor
+ATLAS_OUTPUT ?= {{ atlas_output }}
+ATLAS_GAP ?= gap
+
+.PHONY: atlas
+atlas:
+	@test -f "$(PACKAGEJANITOR)/atlas/atlas.py" || { echo "Set PACKAGEJANITOR to a checkout containing atlas/atlas.py" >&2; exit 1; }
+	python3 "$(PACKAGEJANITOR)/atlas/atlas.py" {{ atlas_roots }} --gap "$(ATLAS_GAP)" -o "$(ATLAS_OUTPUT)"

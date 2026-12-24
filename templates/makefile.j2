@@ -142,3 +142,7 @@ ci-test-base: test-basic-spacing{% if not (package.tests_only_basic | default(fa
 ci-test-single: test-with-coverage-single{% if package.tests_without_precompiled_code %} test-with-coverage-single-without-precompiled-code{% endif %}
 
 {% endif %}
+
+{% set atlas_output = 'doc/atlas.html' %}
+{% set atlas_roots = '.' %}
+{% include 'atlas.mk.j2' %}
